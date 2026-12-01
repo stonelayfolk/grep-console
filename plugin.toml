@@ -1,8 +1,8 @@
-id = "codecrew.grep-console"
+id = "stonelayfork.grep-console"
 name = "Grep Console"
 version = "0.1.0"
 description = "Grep Console for OpenIDEA: regex rules that colour Run and Debug console lines and matches, a rule editor with live preview, presets, import/export, highlight-selection and a log filter."
-authors = ["codecrew"]
+authors = ["来点下午茶"]
 license = "Apache-2.0"
 change-notes = "0.1.0 - first release: console highlight rules, rule editor with live preview, presets, import/export, highlight selection, log text filter."
 categories = ["tools"]
