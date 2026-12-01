@@ -1,0 +1,1930 @@
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--openidea-font-ui, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-size: var(--openidea-font-size, 12px);
+    color: var(--openidea-fg, #1f2328);
+    background: transparent;
+    overflow: hidden;
+  }
+  /* Only the standalone demo supplies IDE variables; in the IDE the host owns them. */
+  html.demo {
+    --openidea-bg: #ffffff;
+    --openidea-bg-elevated: #f6f7f9;
+    --openidea-bg-hover: #eceef2;
+    --openidea-bg-selected: #dbe6fb;
+    --openidea-bg-input: #ffffff;
+    --openidea-fg: #1f2328;
+    --openidea-fg-strong: #000000;
+    --openidea-fg-muted: #6a737d;
+    --openidea-border: #d0d7de;
+    --openidea-accent: #3574f0;
+    --openidea-fg-on-accent: #ffffff;
+    --openidea-danger: #cf222e;
+    --openidea-warning: #9a6700;
+    --openidea-success: #1a7f37;
+    --openidea-info: #0969da;
+    --openidea-focus-ring: #3574f0;
+  }
+  html.demo, html.demo body { background: var(--openidea-bg); }
+  html.demo[data-theme="dark"] {
+    --openidea-bg: #1e1f22;
+    --openidea-bg-elevated: #2b2d30;
+    --openidea-bg-hover: #35373b;
+    --openidea-bg-selected: #2e436e;
+    --openidea-bg-input: #1b1c1f;
+    --openidea-fg: #dfe1e5;
+    --openidea-fg-strong: #ffffff;
+    --openidea-fg-muted: #9da0a8;
+    --openidea-border: #43454a;
+    --openidea-accent: #548af7;
+    --openidea-fg-on-accent: #ffffff;
+    --openidea-danger: #ff6b6b;
+    --openidea-warning: #e2b93d;
+    --openidea-success: #6fcf97;
+    --openidea-info: #6cb6ff;
+    --openidea-focus-ring: #548af7;
+  }
+  /* Console palette (ANSI-like) for previews and colour dots. */
+  :root {
+    --gc-black: #3b3b3b; --gc-red: #c62828; --gc-green: #2e7d32; --gc-yellow: #9a6700;
+    --gc-blue: #1565c0; --gc-magenta: #8e24aa; --gc-cyan: #007c91; --gc-white: #5f6368;
+    --gc-bright-black: #6b6b6b; --gc-bright-red: #d32f2f; --gc-bright-green: #388e3c;
+    --gc-bright-yellow: #b28704; --gc-bright-blue: #1976d2; --gc-bright-magenta: #ab47bc;
+    --gc-bright-cyan: #0097a7; --gc-bright-white: #1f1f1f;
+  }
+  html[data-theme="dark"] {
+    --gc-black: #5c6370; --gc-red: #e06c75; --gc-green: #98c379; --gc-yellow: #e5c07b;
+    --gc-blue: #61afef; --gc-magenta: #c678dd; --gc-cyan: #56b6c2; --gc-white: #dcdfe4;
+    --gc-bright-black: #7f848e; --gc-bright-red: #ff6b6b; --gc-bright-green: #b5e890;
+    --gc-bright-yellow: #ffd479; --gc-bright-blue: #82c4ff; --gc-bright-magenta: #e29bf0;
+    --gc-bright-cyan: #7fd6e0; --gc-bright-white: #ffffff;
+  }
+  .fg-black { color: var(--gc-black); }
+  .fg-red { color: var(--gc-red); }
+  .fg-green { color: var(--gc-green); }
+  .fg-yellow { color: var(--gc-yellow); }
+  .fg-blue { color: var(--gc-blue); }
+  .fg-magenta { color: var(--gc-magenta); }
+  .fg-cyan { color: var(--gc-cyan); }
+  .fg-white { color: var(--gc-white); }
+  .fg-bright-black { color: var(--gc-bright-black); }
+  .fg-bright-red { color: var(--gc-bright-red); }
+  .fg-bright-green { color: var(--gc-bright-green); }
+  .fg-bright-yellow { color: var(--gc-bright-yellow); }
+  .fg-bright-blue { color: var(--gc-bright-blue); }
+  .fg-bright-magenta { color: var(--gc-bright-magenta); }
+  .fg-bright-cyan { color: var(--gc-bright-cyan); }
+  .fg-bright-white { color: var(--gc-bright-white); }
+  .bg-black { background: var(--gc-black); }
+  .bg-red { background: var(--gc-red); }
+  .bg-green { background: var(--gc-green); }
+  .bg-yellow { background: var(--gc-yellow); }
+  .bg-blue { background: var(--gc-blue); }
+  .bg-magenta { background: var(--gc-magenta); }
+  .bg-cyan { background: var(--gc-cyan); }
+  .bg-white { background: var(--gc-white); }
+  .bg-bright-black { background: var(--gc-bright-black); }
+  .bg-bright-red { background: var(--gc-bright-red); }
+  .bg-bright-green { background: var(--gc-bright-green); }
+  .bg-bright-yellow { background: var(--gc-bright-yellow); }
+  .bg-bright-blue { background: var(--gc-bright-blue); }
+  .bg-bright-magenta { background: var(--gc-bright-magenta); }
+  .bg-bright-cyan { background: var(--gc-bright-cyan); }
+  .bg-bright-white { background: var(--gc-bright-white); }
+  .s-bold { font-weight: 700; }
+  .s-italic { font-style: italic; }
+  .s-underline { text-decoration: underline; }
+  .s-strikethrough { text-decoration: line-through; }
+  .s-dim { opacity: 0.62; }
+
+  .app { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+  [hidden] { display: none !important; }
+
+  header.bar {
+    flex: none; display: flex; align-items: center; gap: 8px;
+    padding: 4px 8px; min-height: 34px; overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid var(--openidea-border);
+    background: var(--openidea-bg-elevated, transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+  .brand svg { flex: none; }
+  .spacer { flex: 1 1 auto; }
+  .meta { color: var(--openidea-fg-muted); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .badge {
+    font-size: 10px; padding: 1px 6px; border-radius: 8px; white-space: nowrap;
+    color: var(--openidea-fg-muted); border: 1px solid var(--openidea-border);
+  }
+  .badge.ok { color: var(--openidea-success); border-color: color-mix(in srgb, var(--openidea-success) 45%, transparent); }
+  .badge.bad { color: var(--openidea-danger); border-color: color-mix(in srgb, var(--openidea-danger) 45%, transparent); }
+  .badge.demo { color: var(--openidea-info); border-color: color-mix(in srgb, var(--openidea-info) 45%, transparent); }
+  .tabs {
+    display: flex; flex: none; gap: 2px; padding: 2px; border: 1px solid var(--openidea-border);
+    border-radius: 6px; background: var(--openidea-bg, transparent); white-space: nowrap;
+  }
+  .tabs button {
+    border: 0; background: transparent; color: var(--openidea-fg-muted);
+    padding: 2px 10px; border-radius: 4px; font-size: 11px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .tabs button:hover { background: var(--openidea-bg-hover); }
+  .tabs button[aria-selected="true"] {
+    background: var(--openidea-bg-selected); color: var(--openidea-fg-strong);
+  }
+  .tabs button:focus-visible, .btn:focus-visible, .sw:focus-visible, .rule:focus-visible,
+  .chip:focus-visible, .swatch:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 1px solid var(--openidea-focus-ring, var(--openidea-accent));
+    outline-offset: 1px;
+  }
+
+  .sw {
+    position: relative; flex: none; width: 24px; height: 14px; padding: 0; cursor: pointer;
+    border-radius: 7px; border: 1px solid var(--openidea-border);
+    background: var(--openidea-bg-input, transparent);
+  }
+  .sw span {
+    position: absolute; top: 1px; left: 1px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--openidea-fg-muted); transition: left 0.12s ease, background 0.12s ease;
+  }
+  .sw[aria-checked="true"] { background: var(--openidea-accent); border-color: var(--openidea-accent); }
+  .sw[aria-checked="true"] span { left: 11px; background: var(--openidea-fg-on-accent); }
+
+  main { flex: 1 1 auto; min-height: 0; display: flex; }
+  .pane { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Rules */
+  .split {
+    flex: 1 1 auto; min-height: 0; display: grid;
+    grid-template-columns: minmax(190px, 36%) minmax(0, 1fr);
+  }
+  .list-col { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--openidea-border); }
+  .list-head {
+    flex: none; display: flex; justify-content: space-between; padding: 4px 8px;
+    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--openidea-fg-muted);
+  }
+  .rule-list { list-style: none; margin: 0; padding: 0 0 4px; overflow: auto; flex: 1 1 auto; }
+  .rule {
+    display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; cursor: pointer;
+    border-left: 2px solid transparent; content-visibility: auto; contain-intrinsic-size: 30px;
+  }
+  .rule:hover { background: var(--openidea-bg-hover); }
+  .rule[aria-selected="true"] { background: var(--openidea-bg-selected); border-left-color: var(--openidea-accent); }
+  .rule .num { width: 15px; text-align: right; font-size: 10px; color: var(--openidea-fg-muted); font-variant-numeric: tabular-nums; flex: none; }
+  .dot { width: 8px; height: 8px; border-radius: 2px; flex: none; border: 1px solid var(--openidea-border); background: transparent; }
+  .dot.none { border-style: dashed; }
+  .rule .label { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .rule .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rule .pat {
+    font-family: var(--openidea-font-mono, ui-monospace, monospace); font-size: 10px;
+    color: var(--openidea-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .rule.off .label { opacity: 0.55; }
+  .rule.bad .dot { background: var(--openidea-danger) !important; border-color: var(--openidea-danger); }
+  .flag {
+    flex: none; font-size: 9px; line-height: 12px; padding: 0 3px; border-radius: 3px;
+    color: var(--openidea-fg-muted); border: 1px solid var(--openidea-border);
+  }
+  .flag.line { color: var(--openidea-info, var(--openidea-accent)); border-color: currentColor; }
+  .empty-note { padding: 12px; color: var(--openidea-fg-muted); font-size: 11px; line-height: 1.5; }
+
+  .editor-col { overflow: auto; padding: 8px 10px 10px; min-width: 0; }
+  .form { display: flex; flex-direction: column; gap: 7px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+  .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .field > .cap {
+    font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--openidea-fg-muted);
+    display: flex; justify-content: space-between; gap: 6px;
+  }
+  input[type="text"], select, textarea {
+    width: 100%; padding: 3px 6px; border-radius: 4px; outline: none;
+    color: var(--openidea-fg); background: var(--openidea-bg-input, transparent);
+    border: 1px solid var(--openidea-border);
+    font-family: var(--openidea-font-mono, ui-monospace, monospace); font-size: 12px;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--openidea-focus-ring, var(--openidea-accent)); }
+  input.invalid, textarea.invalid { border-color: var(--openidea-danger); }
+  input[name="pattern"] { font-size: 12px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .check { display: flex; align-items: center; gap: 5px; font-size: 11px; cursor: pointer; }
+  .check input { accent-color: var(--openidea-accent); margin: 0; }
+  .hint { font-size: 10px; color: var(--openidea-fg-muted); }
+  .field-error { font-size: 10px; color: var(--openidea-danger); min-height: 0; line-height: 1.35; overflow-wrap: anywhere; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 3px; }
+  .swatch {
+    width: 16px; height: 16px; padding: 0; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--openidea-border); background: var(--c, transparent);
+  }
+  .swatch[aria-pressed="true"] { outline: 2px solid var(--openidea-accent); outline-offset: 1px; }
+  .swatch.none { background: transparent; color: var(--openidea-fg-muted); font-size: 11px; line-height: 12px; text-align: center; }
+  /* Colour editor: preview chip + HEX field + R/G/B boxes + palette (GrepConsole-style). */
+  .color-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .color-preview {
+    width: 26px; height: 22px; padding: 0; flex: none; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--openidea-border); background: var(--c, transparent);
+  }
+  .color-row input[type="text"].hex { width: 84px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+  .rgb-box { width: 42px; font-size: 11px; text-align: center; }
+  .rgb-label { font-size: 10px; color: var(--openidea-fg-muted); }
+  .color-row .swatches { gap: 2px; }
+  .color-row .swatch { width: 14px; height: 14px; }
+  .color-field-error { font-size: 10px; color: var(--openidea-danger); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip {
+    padding: 1px 8px; border-radius: 10px; font-size: 11px; cursor: pointer;
+    border: 1px solid var(--openidea-border); background: transparent; color: var(--openidea-fg-muted);
+  }
+  .chip:hover { background: var(--openidea-bg-hover); }
+  .chip[aria-pressed="true"] {
+    background: var(--openidea-accent); border-color: var(--openidea-accent); color: var(--openidea-fg-on-accent);
+  }
+  .note {
+    margin-top: 12px; max-width: 680px; padding: 7px 10px; border-radius: 6px;
+    border: 1px dashed var(--openidea-border); color: var(--openidea-fg-muted);
+    font-size: 11px; line-height: 1.5;
+  }
+  .note b { color: var(--openidea-fg); font-weight: 600; display: block; }
+  .mini {
+    min-height: 26px; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--openidea-border);
+    background: var(--openidea-bg, transparent); font-family: var(--openidea-font-mono, monospace);
+    font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+
+  .actions {
+    flex: none; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    padding: 4px 8px; border-bottom: 1px solid var(--openidea-border);
+    background: var(--openidea-bg-elevated, transparent);
+  }
+  .btn {
+    padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; white-space: nowrap;
+    border: 1px solid var(--openidea-border); background: var(--openidea-bg, transparent); color: var(--openidea-fg);
+  }
+  .btn:hover { background: var(--openidea-bg-hover); }
+  .btn.primary { background: var(--openidea-accent); border-color: var(--openidea-accent); color: var(--openidea-fg-on-accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.danger { color: var(--openidea-danger); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.icon { padding: 1px 6px; font-size: 12px; line-height: 16px; }
+  .btn.lang { font-weight: 600; min-width: 26px; }
+  .btn.donate { color: var(--openidea-danger, #e06c9f); font-size: 14px; }
+  .donate-modal { width: min(360px, 100%); }
+  .donate-body { align-items: center; padding: 12px; }
+  .donate-hint { font-size: 12px; color: var(--openidea-fg); text-align: center; line-height: 1.5; }
+  .donate-img { display: block; max-width: 100%; width: 280px; height: auto; border-radius: 6px; }
+  select.compact { width: auto; font-family: inherit; font-size: 11px; padding: 1px 4px; }
+
+  /* Preview and Filter */
+  .pane-head {
+    flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 4px 8px; border-bottom: 1px solid var(--openidea-border);
+  }
+  .log {
+    flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 0;
+    background: var(--openidea-bg, transparent);
+    font-family: var(--openidea-font-mono, ui-monospace, monospace); font-size: 12px; line-height: 1.5;
+  }
+  .log-line { display: flex; min-height: 18px; }
+  .log-no {
+    flex: none; width: 3.4em; text-align: right; padding-right: 8px; color: var(--openidea-fg-muted);
+    font-size: 10px; user-select: none; border-right: 1px solid var(--openidea-border); margin-right: 8px;
+  }
+  .log-text { flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 8px; }
+  .log-text .match { background: color-mix(in srgb, var(--openidea-accent) 32%, transparent); border-radius: 2px; }
+
+  .filter-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .filter-bar {
+    flex: none; display: flex; align-items: flex-end; gap: 6px; flex-wrap: wrap;
+    padding: 6px 8px; border-bottom: 1px solid var(--openidea-border);
+  }
+  .filter-bar .field { flex: 0 1 auto; }
+  .filter-bar input[name="filter-pattern"] { min-width: 170px; }
+  textarea.filter-text {
+    flex: none; width: 100%; height: 108px; resize: vertical; min-height: 60px;
+    font-family: var(--openidea-font-mono, monospace); font-size: 12px; line-height: 1.45;
+    padding: 5px 7px; border: 0; border-bottom: 1px solid var(--openidea-border);
+    background: var(--openidea-bg, transparent); color: var(--openidea-fg); outline: none;
+  }
+  .filter-results { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .filter-foot {
+    flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+    border-top: 1px solid var(--openidea-border); background: var(--openidea-bg-elevated, transparent);
+  }
+  .issues { flex: none; padding: 4px 8px; border-bottom: 1px solid var(--openidea-border); }
+  .issue { font-size: 11px; color: var(--openidea-danger); line-height: 1.4; overflow-wrap: anywhere; }
+  .issue b { font-weight: 600; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.42); padding: 16px;
+  }
+  .modal {
+    width: min(580px, 100%); max-height: 85vh; display: flex; flex-direction: column;
+    background: var(--openidea-bg-elevated, var(--openidea-bg)); color: var(--openidea-fg);
+    border: 1px solid var(--openidea-border); border-radius: 8px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--openidea-border); }
+  .modal-head .title { font-weight: 600; flex: 1 1 auto; }
+  .modal-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .modal-body textarea { min-height: 240px; resize: vertical; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--openidea-border); }
+  .modal-error { color: var(--openidea-danger); font-size: 11px; min-height: 14px; }
+
+  .toast {
+    position: fixed; right: 12px; bottom: 52px; z-index: 30; max-width: 70vw;
+    pointer-events: none;
+    padding: 6px 10px; border-radius: 6px; font-size: 11px; line-height: 1.4;
+    background: var(--openidea-bg-elevated, var(--openidea-bg)); color: var(--openidea-fg);
+    border: 1px solid var(--openidea-border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+  .toast.bad { border-color: var(--openidea-danger); color: var(--openidea-danger); }
+
+  @media (max-width: 540px) {
+    .split { grid-template-columns: 1fr; grid-template-rows: minmax(90px, 38%) minmax(0, 1fr); }
+    .list-col { border-right: 0; border-bottom: 1px solid var(--openidea-border); }
+    .tabs button { padding: 2px 7px; }
+    .meta { display: none; }
+  }
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.5 3.5h11L9.4 8.7v4.2L6.6 14V8.7L2.5 3.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="5" cy="10.8" r="1.1" fill="var(--gc-red)"/>
+        <circle cx="8" cy="10.8" r="1.1" fill="var(--gc-yellow)"/>
+        <circle cx="11" cy="10.8" r="1.1" fill="var(--gc-green)"/>
+      </svg>
+      <span>Grep Console</span>
+      <span id="demo-badge" class="badge demo" hidden>demo</span>
+    </div>
+    <button id="power" class="sw" role="switch" aria-checked="true" aria-label="Highlighting" title="Highlighting"></button>
+    <span id="summary" class="meta">0 rules</span>
+    <span id="applied" class="badge ok">Applied 0</span>
+    <span id="problem-badge" class="badge bad" hidden>0</span>
+    <button id="lang-btn" class="btn icon lang" title="Switch language" aria-label="Switch language">中</button>
+    <button id="donate-btn" class="btn donate" title="Donate" aria-label="Donate">&#9829; <span id="donate-label">赞赏</span></button>
+    <span class="spacer"></span>
+    <nav class="tabs" role="tablist" aria-label="Grep Console pages">
+      <button id="tab-rules" role="tab" data-tab="rules" aria-selected="true">Rules</button>
+      <button id="tab-preview" role="tab" data-tab="preview" aria-selected="false">Preview</button>
+      <button id="tab-filter" role="tab" data-tab="filter" aria-selected="false">Filter</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="pane-rules" class="pane" role="tabpanel" aria-labelledby="tab-rules">
+      <div class="actions">
+        <button id="add" class="btn">Add</button>
+        <button id="dup" class="btn">Duplicate</button>
+        <button id="del" class="btn danger">Delete</button>
+        <button id="up" class="btn icon" title="Move up" aria-label="Move up">&#8593;</button>
+        <button id="down" class="btn icon" title="Move down" aria-label="Move down">&#8595;</button>
+        <span class="spacer"></span>
+        <select id="preset" class="compact" aria-label="Presets">
+          <option value="">Presets&#8230;</option>
+        </select>
+        <button id="import" class="btn">Import</button>
+        <button id="export" class="btn">Export</button>
+        <button id="reset" class="btn danger">Reset</button>
+      </div>
+      <div class="split">
+        <div class="list-col">
+          <div class="list-head"><span id="list-title">Rules</span><span id="list-count">0</span></div>
+          <ul id="rules-list" class="rule-list" role="listbox" aria-label="Highlight rules"></ul>
+          <div id="list-empty" class="empty-note" hidden></div>
+        </div>
+        <div id="editor-col" class="editor-col">
+          <div id="editor" class="form">
+            <div class="grid2">
+              <div class="field">
+                <label class="cap" for="e-name" id="cap-name">Name</label>
+                <input id="e-name" type="text" spellcheck="false" autocomplete="off" />
+              </div>
+              <div class="field">
+                <span class="cap" id="cap-state">State</span>
+                <div class="checks">
+                  <label class="check"><input id="e-enabled" type="checkbox" /> <span id="lbl-enabled">Enabled</span></label>
+                  <label class="check"><input id="e-whole" type="checkbox" /> <span id="lbl-whole">Whole line</span></label>
+                  <label class="check"><input id="e-ignore" type="checkbox" /> <span id="lbl-ignore">Ignore case</span></label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="cap" for="e-pattern"><span id="cap-pattern">Pattern</span><span id="e-length" class="hint">0 / 512</span></label>
+              <input id="e-pattern" name="pattern" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. \b(ERROR|WARN)\b" />
+              <div id="e-error" class="field-error"></div>
+            </div>
+            <div class="field">
+              <span class="cap" id="cap-fg">Foreground</span>
+              <div id="fg-editor" class="color-row" data-colour="foreground"></div>
+              <div id="fg-error" class="color-field-error"></div>
+            </div>
+            <div class="field">
+              <span class="cap" id="cap-bg">Background</span>
+              <div id="bg-editor" class="color-row" data-colour="background"></div>
+              <div id="bg-error" class="color-field-error"></div>
+            </div>
+            <div class="field">
+              <span class="cap" id="cap-statusbar">Status bar</span>
+              <div id="statusbar-editor" class="color-row" data-colour="statusBar"></div>
+              <div id="statusbar-error" class="color-field-error"></div>
+            </div>
+            <div class="field">
+              <span class="cap" id="cap-console">Console</span>
+              <div id="console-editor" class="color-row" data-colour="console"></div>
+              <div id="console-error" class="color-field-error"></div>
+            </div>
+            <div class="note" style="margin-top:2px" id="colour-note"></div>
+            <div class="field">
+              <span class="cap" id="cap-style">Text style</span>
+              <div id="style-chips" class="chips" role="group" aria-label="Text styles"></div>
+            </div>
+            <div class="field">
+              <label class="cap" for="mini-input"><span id="cap-test">Test this rule</span><span id="cap-test-hint" class="hint">first 2000 characters</span></label>
+              <input id="mini-input" type="text" spellcheck="false" autocomplete="off" value="2026-11-30 10:14:05 ERROR 18420 --- [main] OrderService : charge failed" />
+              <div id="mini-preview" class="mini" aria-live="polite"></div>
+            </div>
+          </div>
+          <div id="editor-empty" class="empty-note" hidden></div>
+          <div class="note">
+            <b id="note-title">Applies to Run and Debug consoles.</b>
+            <span id="note-body">The IDE colours matching lines; this plugin never reads console output. To filter log text, paste it on the Filter page.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-preview" class="pane" role="tabpanel" aria-labelledby="tab-preview" hidden>
+      <div class="pane-head">
+        <button id="use-selection" class="btn">Use Selection</button>
+        <button id="preview-sample" class="btn">Sample log</button>
+        <span id="preview-count" class="meta"></span>
+        <span class="spacer"></span>
+        <span id="preview-truncated" class="badge" hidden>truncated</span>
+      </div>
+      <div id="preview-issues" class="issues" hidden></div>
+      <div id="preview-log" class="log" role="log" aria-label="Preview"></div>
+    </section>
+
+    <section id="pane-filter" class="pane" role="tabpanel" aria-labelledby="tab-filter" hidden>
+      <div class="filter-body">
+        <div class="filter-bar">
+          <div class="field">
+            <label class="cap" for="filter-pattern" id="cap-filter-pattern">Pattern</label>
+            <input id="filter-pattern" name="filter-pattern" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. ERROR|WARN" />
+          </div>
+          <div class="field">
+            <label class="cap" for="filter-mode" id="cap-filter-mode">Mode</label>
+            <select id="filter-mode" class="compact">
+              <option value="include">Include</option>
+              <option value="exclude">Exclude</option>
+            </select>
+          </div>
+          <label class="check"><input id="filter-ignore" type="checkbox" checked /> <span id="lbl-filter-ignore">Ignore case</span></label>
+          <button id="filter-run" class="btn primary">Run</button>
+          <button id="filter-sample" class="btn">Sample log</button>
+          <button id="filter-clear" class="btn">Clear</button>
+        </div>
+        <textarea id="filter-text" class="filter-text" spellcheck="false" aria-label="Text to filter"></textarea>
+        <div id="filter-issues" class="issues" hidden></div>
+        <div id="filter-results" class="filter-results log" role="log" aria-label="Filtered lines"></div>
+        <div class="filter-foot">
+          <span id="filter-count" class="meta">0 of 0 lines</span>
+          <span id="filter-error" class="field-error"></span>
+          <span class="spacer"></span>
+          <button id="filter-copy" class="btn">Copy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="overlay" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <span id="modal-title" class="title">Rules</span>
+      <button id="modal-close" class="btn icon" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-hint" class="hint"></div>
+      <textarea id="modal-text" spellcheck="false" aria-label="JSON"></textarea>
+      <div id="modal-error" class="modal-error"></div>
+    </div>
+    <div class="modal-foot">
+      <button id="modal-copy" class="btn">Copy</button>
+      <button id="modal-apply" class="btn primary">Apply</button>
+    </div>
+  </div>
+</div>
+
+<div id="donate-overlay" class="overlay" hidden>
+  <div class="modal donate-modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">
+    <div class="modal-head">
+      <span id="donate-title" class="title">Donate</span>
+      <button id="donate-close" class="btn icon" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-body donate-body">
+      <div id="donate-text" class="donate-hint"></div>
+      <img id="donate-img" class="donate-img" alt="WeChat donation QR" src="data:image/jpeg;base64,__DONATE__" />
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+  (() => {
+    "use strict";
+
+    // Replaced by the plugin with the state snapshot; left alone in a browser.
+    const START = "__START__";
+    const hasHost = typeof window.openidea !== "undefined";
+    const isStart = typeof START === "object" && START !== null;
+    const $ = (id) => document.getElementById(id);
+    const make = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+
+    // A language the user picked here wins; otherwise default to Chinese.
+    const LOCALE_KEY = "grep-console.locale";
+    let locale = (() => {
+      try {
+        const saved = localStorage.getItem(LOCALE_KEY);
+        if (saved === "zh" || saved === "en") return saved;
+      } catch {}
+      return "zh"; // default to Chinese, regardless of the IDE locale
+    })();
+    let localePinned = (() => {
+      try { return !!localStorage.getItem(LOCALE_KEY); } catch { return false; }
+    })();
+    const DICT = {
+      rules: ["Rules", "\u89c4\u5219"],
+      preview: ["Preview", "\u9884\u89c8"],
+      filter: ["Filter", "\u8fc7\u6ee4"],
+      nRules: ["{0} rules", "{0} \u6761\u89c4\u5219"],
+      oneRule: ["1 rule", "1 \u6761\u89c4\u5219"],
+      applied: ["Applied {0}", "\u5df2\u5e94\u7528 {0}"],
+      invalid: ["{0} invalid", "{0} \u6761\u65e0\u6548"],
+      name: ["Name", "\u540d\u79f0"],
+      state: ["State", "\u72b6\u6001"],
+      enabled: ["Enabled", "\u542f\u7528"],
+      wholeLine: ["Whole line", "\u6574\u884c"],
+      ignoreCase: ["Ignore case", "\u5ffd\u7565\u5927\u5c0f\u5199"],
+      pattern: ["Pattern", "\u6b63\u5219"],
+      foreground: ["Foreground", "\u524d\u666f\u8272"],
+      background: ["Background", "\u80cc\u666f\u8272"],
+      statusBar: ["Status bar", "\u72b6\u6001\u680f"],
+      consoleColour: ["Console", "\u63a7\u5236\u53f0"],
+      colourNote: ["#rrggbb or a palette name. The console shows the nearest palette colour.", "#rrggbb \u6216\u8c03\u8272\u677f\u540d\u3002\u63a7\u5236\u53f0\u5c06\u663e\u793a\u6700\u63a5\u8fd1\u7684\u8c03\u8272\u677f\u989c\u8272\u3002"],
+      invalidColor: ["Invalid colour value.", "\u989c\u8272\u503c\u65e0\u6548\u3002"],
+      invalidRuleTitle: ["Invalid rule #{0}: {1}", "\u65e0\u6548\u89c4\u5219 #{0}\uff1a{1}"],
+      invalidRulePattern: ["Pattern: ", "\u6b63\u5219\uff1a"],
+      invalidRulesHint: ["These rules are invalid:", "\u4ee5\u4e0b\u89c4\u5219\u65e0\u6548\uff1a"],
+      switchLanguage: ["Switch to English", "\u5207\u6362\u5230\u82f1\u6587"],
+      donate: ["Donate", "\u8d5e\u8d4f"],
+      donateHint: ["Scan with WeChat to show your support", "\u5fae\u4fe1\u626b\u63cf\u652f\u6301\u4f5c\u8005"],
+      invalidRuleReason: ["Reason: ", "\u539f\u56e0\uff1a"],
+      textStyle: ["Text style", "\u6587\u672c\u6837\u5f0f"],
+      testRule: ["Test this rule", "\u6d4b\u8bd5\u6b64\u89c4\u5219"],
+      testHint: ["first 2000 characters", "\u524d 2000 \u4e2a\u5b57\u7b26"],
+      add: ["Add", "\u65b0\u5efa"],
+      duplicate: ["Duplicate", "\u590d\u5236"],
+      remove: ["Delete", "\u5220\u9664"],
+      presets: ["Presets\u2026", "\u9884\u8bbe\u2026"],
+      import: ["Import", "\u5bfc\u5165"],
+      export: ["Export", "\u5bfc\u51fa"],
+      reset: ["Reset", "\u91cd\u7f6e"],
+      resetHint: ["Replace every rule with the built-in defaults?", "\u7528\u5185\u7f6e\u9ed8\u8ba4\u89c4\u5219\u66ff\u6362\u5168\u90e8\u89c4\u5219\uff1f"],
+      useSelection: ["Use Selection", "\u4f7f\u7528\u9009\u533a"],
+      sampleLog: ["Sample log", "\u793a\u4f8b\u65e5\u5fd7"],
+      truncated: ["truncated", "\u5df2\u622a\u65ad"],
+      mode: ["Mode", "\u6a21\u5f0f"],
+      include: ["Include", "\u5305\u542b"],
+      exclude: ["Exclude", "\u6392\u9664"],
+      run: ["Run", "\u8fd0\u884c"],
+      clear: ["Clear", "\u6e05\u7a7a"],
+      copy: ["Copy", "\u590d\u5236"],
+      apply: ["Apply", "\u5e94\u7528"],
+      close: ["Close", "\u5173\u95ed"],
+      noRules: ["No rules yet. Add one, or pick a preset below.", "\u8fd8\u6ca1\u6709\u89c4\u5219\u3002\u8bf7\u65b0\u5efa\uff0c\u6216\u5728\u4e0b\u65b9\u9009\u62e9\u4e00\u4e2a\u9884\u8bbe\u3002"],
+      pickRule: ["Select a rule to edit it.", "\u9009\u62e9\u4e00\u6761\u89c4\u5219\u8fdb\u884c\u7f16\u8f91\u3002"],
+      newRule: ["New rule", "\u65b0\u89c4\u5219"],
+      copySuffix: ["copy", "\u526f\u672c"],
+      noSelection: ["Focus an editor and select text first.", "\u8bf7\u5148\u805a\u7126\u7f16\u8f91\u5668\u5e76\u9009\u4e2d\u6587\u672c\u3002"],
+      copied: ["Copied.", "\u5df2\u590d\u5236\u3002"],
+      copyFailed: ["Could not copy.", "\u590d\u5236\u5931\u8d25\u3002"],
+      saved: ["Rules saved.", "\u89c4\u5219\u5df2\u4fdd\u5b58\u3002"],
+      saveFailed: ["Could not save the rules.", "\u89c4\u5219\u4fdd\u5b58\u5931\u8d25\u3002"],
+      exportTitle: ["Export rules", "\u5bfc\u51fa\u89c4\u5219"],
+      exportHint: ["Copy this JSON into another machine or a backup.", "\u5c06\u6b64 JSON \u590d\u5236\u5230\u5176\u4ed6\u673a\u5668\u6216\u5907\u4efd\u4e2d\u3002"],
+      importTitle: ["Import rules", "\u5bfc\u5165\u89c4\u5219"],
+      importHint: ["Paste rules as JSON (an object with \"rules\" or an array), then press Apply.", "\u7c98\u8d34\u89c4\u5219 JSON\uff08\u542b \"rules\" \u7684\u5bf9\u8c61\u6216\u6570\u7ec4\uff09\uff0c\u7136\u540e\u70b9\u5e94\u7528\u3002"],
+      importBad: ["That is not a rule list.", "\u8fd9\u4e0d\u662f\u6709\u6548\u7684\u89c4\u5219\u5217\u8868\u3002"],
+      imported: ["Rules imported.", "\u89c4\u5219\u5df2\u5bfc\u5165\u3002"],
+      tooMany: ["At most 100 rules are allowed.", "\u6700\u591a\u5141\u8bb8 100 \u6761\u89c4\u5219\u3002"],
+      emptyPattern: ["The pattern is empty.", "\u6b63\u5219\u4e3a\u7a7a\u3002"],
+      noMatches: ["No lines match.", "\u6ca1\u6709\u5339\u914d\u7684\u884c\u3002"],
+      ofLines: ["{0} of {1} lines", "{1} \u884c\u4e2d\u7684 {0} \u884c"],
+      showing: ["first {0} shown", "\u4ec5\u663e\u793a\u524d {0} \u884c"],
+      lines: ["{0} lines", "{0} \u884c"],
+      ruleOn: ["Highlighting is on.", "\u9ad8\u4eae\u5df2\u5f00\u542f\u3002"],
+      ruleOff: ["Highlighting is off.", "\u9ad8\u4eae\u5df2\u5173\u95ed\u3002"],
+      firstRule: ["first 2000 characters of each line", "\u6bcf\u884c\u524d 2000 \u4e2a\u5b57\u7b26"],
+      noEditor: ["No editor is focused.", "\u6ca1\u6709\u805a\u7126\u7684\u7f16\u8f91\u5668\u3002"],
+      demoMode: ["Demo mode: sample data, nothing is saved.", "\u6f14\u793a\u6a21\u5f0f\uff1a\u4f7f\u7528\u793a\u4f8b\u6570\u636e\uff0c\u4e0d\u4f1a\u4fdd\u5b58\u3002"],
+      emptyFilter: ["Paste text above, then Run.", "\u5728\u4e0a\u65b9\u7c98\u8d34\u6587\u672c\uff0c\u7136\u540e\u70b9\u8fd0\u884c\u3002"],
+      noOutput: ["Nothing to show.", "\u6682\u65e0\u5185\u5bb9\u3002"],
+      noteTitle: ["Applies to Run and Debug consoles.", "\u4ec5\u4f5c\u7528\u4e8e\u8fd0\u884c\u4e0e\u8c03\u8bd5\u63a7\u5236\u53f0\u3002"],
+      noteBody: [
+        "Rules apply to stdout/stderr of Run and Debug consoles. The plugin cannot read console output, so live filtering, folding and clearing are not possible; paste text on the Filter page instead.",
+        "\u89c4\u5219\u4ec5\u4f5c\u7528\u4e8e\u201c\u8fd0\u884c/\u8c03\u8bd5\u201d\u63a7\u5236\u53f0\u7684 stdout/stderr\u3002\u63d2\u4ef6\u8bfb\u4e0d\u5230\u63a7\u5236\u53f0\u5185\u5bb9\uff0c\u65e0\u6cd5\u5b9e\u65f6\u8fc7\u6ee4\u3001\u6298\u53e0\u6216\u6e05\u5c4f\uff1b\u8bf7\u5728\u201c\u8fc7\u6ee4\u201d\u9875\u7c98\u8d34\u6587\u672c\u3002"
+      ]
+    };
+    const T = (key, ...args) => {
+      const pair = DICT[key];
+      let text = pair ? pair[locale.toLowerCase().startsWith("zh") ? 1 : 0] : key;
+      args.forEach((value, i) => {
+        text = text.split("{" + i + "}").join(String(value));
+      });
+      return text;
+    };
+    const zh = () => locale.toLowerCase().startsWith("zh");
+
+    const DEFAULT_STYLES = ["bold", "italic", "underline", "strikethrough", "dim"];
+    const DEFAULT_PALETTE = [
+      "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+      "bright-black", "bright-red", "bright-green", "bright-yellow",
+      "bright-blue", "bright-magenta", "bright-cyan", "bright-white"
+    ];
+    // Base ANSI palette RGB values (mirror of src/color.rs PALETTE_RGB).
+    const DEFAULT_PALETTE_RGB = [
+      "#000000", "#800000", "#008000", "#808000", "#000080", "#800080", "#008080", "#c0c0c0",
+      "#808080", "#ff0000", "#00ff00", "#ffff00", "#0000ff", "#ff00ff", "#00ffff", "#ffffff"
+    ];
+
+    // ---- Colour helpers: HEX/RGB/palette, mirroring src/color.rs ----
+    function parseColor(input) {
+      if (input == null) return null;
+      const text = String(input).trim();
+      if (text.startsWith("#")) {
+        const hex = text.slice(1);
+        if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+          return { r: parseInt(hex[0] + hex[0], 16), g: parseInt(hex[1] + hex[1], 16), b: parseInt(hex[2] + hex[2], 16) };
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+          return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) };
+        }
+        return null;
+      }
+      const rgb = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(text);
+      if (rgb) {
+        const v = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        return v.every((n) => n >= 0 && n <= 255) ? { r: v[0], g: v[1], b: v[2] } : null;
+      }
+      const idx = palette.findIndex((p) => p.toLowerCase() === text.toLowerCase());
+      if (idx >= 0) {
+        const hex = (paletteRgb.length ? paletteRgb : DEFAULT_PALETTE_RGB)[idx];
+        return {
+          r: parseInt(hex.slice(1, 3), 16),
+          g: parseInt(hex.slice(3, 5), 16),
+          b: parseInt(hex.slice(5, 7), 16)
+        };
+      }
+      return null;
+    }
+    function toHex(c) {
+      if (!c) return "";
+      const h = (n) => n.toString(16).padStart(2, "0");
+      return "#" + h(c.r) + h(c.g) + h(c.b);
+    }
+    function nearestPaletteIndex(c, rgbList) {
+      const list = rgbList && rgbList.length ? rgbList : DEFAULT_PALETTE_RGB;
+      let best = 0, bestDist = Infinity;
+      for (let i = 0; i < list.length; i += 1) {
+        const hex = list[i];
+        const pr = parseInt(hex.slice(1, 3), 16), pg = parseInt(hex.slice(3, 5), 16), pb = parseInt(hex.slice(5, 7), 16);
+        const dr = c.r - pr, dg = c.g - pg, db = c.b - pb;
+        const dist = dr * dr * 2 + dg * dg * 4 + db * db * 3;
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      }
+      return best;
+    }
+    function paletteNameFor(input) {
+      const c = parseColor(input);
+      if (!c) return null;
+      return palette[nearestPaletteIndex(c, paletteRgb)];
+    }
+    const SAMPLE_LOG = [
+      "2026-11-30 10:14:02.117  INFO 18420 --- [           main] c.e.shop.OrderService          : Starting OrderService v1.4.2 using Java 21.0.2",
+      "2026-11-30 10:14:02.902  INFO 18420 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer : Tomcat started on port 8080 (http) with context path '/'",
+      "2026-11-30 10:14:03.004 DEBUG 18420 --- [           main] c.e.shop.config.CacheConfig    : Building Caffeine cache orders (maximumSize=2000)",
+      "2026-11-30 10:14:05.441  WARN 18420 --- [http-nio-8080-exec-1] c.e.shop.web.OrderController   : Retry 2 of 3 for order 5512",
+      "2026-11-30 10:14:05.998 ERROR 18420 --- [http-nio-8080-exec-1] c.e.shop.service.OrderService  : Failed to charge card for order 5512",
+      "java.lang.IllegalStateException: gateway timeout",
+      "    at com.example.shop.gateway.PaymentClient.charge(PaymentClient.java:88)",
+      "    at com.example.shop.service.OrderService.pay(OrderService.java:142)",
+      "    at com.example.shop.web.OrderController.checkout(OrderController.java:61)",
+      "2026-11-30 10:14:06.011  INFO 18420 --- [http-nio-8080-exec-1] c.e.shop.service.OrderService  : Preparing: select * from orders where id = ?",
+      "2026-11-30 10:14:06.012  INFO 18420 --- [http-nio-8080-exec-1] c.e.shop.service.OrderService  : Parameters: 5512(Long)",
+      "2026-11-30 10:14:12.337  INFO 18420 --- [http-nio-8080-exec-2] c.e.shop.web.ApiClient        : HTTP/1.1 200 OK (412 ms)",
+      "2026-11-30 10:14:13.002  WARN 18420 --- [http-nio-8080-exec-3] c.e.shop.web.ApiClient        : HTTP/1.1 404 Not Found",
+      "2026-11-30 10:14:14.550 ERROR 18420 --- [http-nio-8080-exec-4] c.e.shop.web.ApiClient        : HTTP/1.1 502 Bad Gateway",
+      "2026-11-30 10:14:15.001  INFO 18420 --- [           main] c.e.shop.OrderService          : Started OrderService in 12.884 seconds (process running for 14.211)"
+    ].join("\n");
+    const SAMPLE_SELECTION = "2026-11-30 10:14:05.998 ERROR 18420 --- [http-nio-8080-exec-1] c.e.shop.service.OrderService  : Failed to charge card for order 5512";
+
+    function demoConfig() {
+      const name = (en, cn) => (zh() ? cn : en);
+      return {
+        version: 1,
+        enabled: true,
+        rules: [
+          { id: "r1", name: name("Errors", "\u9519\u8bef"), pattern: "\\b(ERROR|SEVERE|FATAL)\\b", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#ff0000", background: null, styles: ["bold"] },
+          { id: "r2", name: name("Warnings", "\u8b66\u544a"), pattern: "\\b(WARN|WARNING)\\b", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#ffff00", background: null, styles: [] },
+          { id: "r2b", name: name("Info", "\u4fe1\u606f"), pattern: "\\bINFO\\b", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#00ff00", background: null, styles: [] },
+          { id: "r3", name: name("Debug", "\u8c03\u8bd5"), pattern: "\\bDEBUG\\b", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#00ffff", background: null, styles: ["dim"] },
+          { id: "r4", name: name("Trace", "\u8ddf\u8e2a"), pattern: "\\bTRACE\\b", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#808080", background: null, styles: ["dim"] },
+          { id: "r5", name: name("Exceptions", "\u5f02\u5e38"), pattern: "(Exception|Error)(:|\\b)", ignoreCase: false, wholeLine: true, enabled: true, foreground: "#ff00ff", background: null, styles: ["bold"] },
+          { id: "r6", name: name("Stack frames", "\u6808\u5e27"), pattern: "^\\s+at\\s", ignoreCase: false, wholeLine: true, enabled: true, foreground: "#808080", background: null, styles: ["dim"] }
+        ]
+      };
+    }
+    function demoPresets() {
+      const name = (en, cn) => (zh() ? cn : en);
+      return [
+        { name: "levels", label: name("Log levels", "\u65e5\u5fd7\u7ea7\u522b"), rules: demoConfig().rules },
+        { name: "spring", label: "Spring Boot", rules: [
+          { id: "ps1", name: name("Startup failure", "\u542f\u52a8\u5931\u8d25"), pattern: "APPLICATION FAILED TO START", ignoreCase: true, wholeLine: true, enabled: true, foreground: "white", background: "red", styles: ["bold"] },
+          { id: "ps2", name: name("Started", "\u542f\u52a8\u5b8c\u6210"), pattern: "Started \\S+ in [\\d.]+ seconds", ignoreCase: true, wholeLine: true, enabled: true, foreground: "bright-green", background: null, styles: [] },
+          { id: "ps3", name: name("Tomcat started", "Tomcat \u542f\u52a8"), pattern: "Tomcat started on port", ignoreCase: true, wholeLine: true, enabled: true, foreground: "bright-green", background: null, styles: [] }
+        ] },
+        { name: "sql", label: "SQL (MyBatis)", rules: [
+          { id: "pq1", name: name("Preparing", "\u9884\u7f16\u8bd1"), pattern: "Preparing:", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#0000ff", background: null, styles: [] },
+          { id: "pq2", name: name("Parameters", "\u53c2\u6570"), pattern: "Parameters:", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#0000ff", background: null, styles: [] },
+          { id: "pq3", name: name("Result header", "\u7ed3\u679c\u8868\u5934"), pattern: "<==\\s*Columns:", ignoreCase: true, wholeLine: true, enabled: true, foreground: "#00ffff", background: null, styles: [] }
+        ] },
+        { name: "http", label: name("HTTP status", "HTTP \u72b6\u6001\u7801"), rules: [
+          { id: "ph1", name: "5xx", pattern: "HTTP/\\d(\\.\\d)? 5\\d\\d", ignoreCase: true, wholeLine: true, enabled: true, foreground: "bright-red", background: null, styles: [] },
+          { id: "ph2", name: "4xx", pattern: "HTTP/\\d(\\.\\d)? 4\\d\\d", ignoreCase: true, wholeLine: true, enabled: true, foreground: "bright-yellow", background: null, styles: [] },
+          { id: "ph3", name: "2xx", pattern: "HTTP/\\d(\\.\\d)? 2\\d\\d", ignoreCase: true, wholeLine: true, enabled: true, foreground: "bright-green", background: null, styles: [] }
+        ] }
+      ];
+    }
+
+    let state = (isStart && START.state) || demoConfig();
+    let applied = (isStart && START.applied) || 0;
+    let issues = (isStart && START.errors) || [];
+    let presets = (isStart && START.presets) || demoPresets();
+    let palette = (isStart && START.palette) || DEFAULT_PALETTE;
+    let paletteRgb = (isStart && START.paletteRgb) || DEFAULT_PALETTE_RGB;
+    let stylesList = (isStart && START.styles) || DEFAULT_STYLES;
+    const paletteSet = new Set(palette);
+
+    let selected = state.rules.length ? 0 : -1;
+    let tab = "rules";
+    let saveTimer = 0;
+    let previewTimer = 0;
+    let previewSeq = 0;
+    let previewSendTimer = 0;
+    let saveSeq = 0;
+    let dirty = false;
+    let filterSeq = 0;
+    let previewText = SAMPLE_LOG;
+    let filterResult = { lines: [], total: 0, truncated: false, error: null, copy: "" };
+    let filterAutoRan = false;
+    let modalMode = null;
+    let lastFilled = -1;
+
+    if (!hasHost) {
+      applied = state.rules.filter((r) => r.enabled && !localIssue(r)).length;
+      document.documentElement.classList.add("demo");
+      const forcedTheme = new URLSearchParams(location.search).get("theme");
+      const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme =
+        forcedTheme === "dark" || forcedTheme === "light" ? forcedTheme : dark ? "dark" : "light";
+      if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+          document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+        });
+      }
+      $("demo-badge").hidden = false;
+      $("demo-badge").title = T("demoMode");
+    }
+
+    // ---- helpers -----------------------------------------------------------
+
+    function byteLength(text) {
+      return new TextEncoder().encode(text).length;
+    }
+
+    function sharedSubsetError(pattern) {
+      if (/\(\?<?[=!]/.test(pattern)) return "Lookaround is not available here.";
+      if (/\(\?<[A-Za-z_]/.test(pattern)) return "Named groups are not available here.";
+      if (/\(\?P</.test(pattern)) return "Named groups are not available here.";
+      if (/\(\?[a-zA-Z-]/.test(pattern)) return "Inline flags are not available here; use Ignore case.";
+      if (/\\[1-9]/.test(pattern)) return "Backreferences are not available here.";
+      if (/\\[pP]\{/.test(pattern)) return "Unicode property classes are not available here.";
+      if (/\[\[:/.test(pattern)) return "POSIX classes are not available here.";
+      return null;
+    }
+
+    function localIssue(rule) {
+      if (!rule.pattern) return T("emptyPattern");
+      if (byteLength(rule.pattern) > 512) return "Pattern is longer than 512 bytes.";
+      const unsupported = sharedSubsetError(rule.pattern);
+      if (unsupported) return unsupported;
+      for (const key of ["foreground", "background", "statusBar", "console"]) {
+        if (rule[key] && !parseColor(rule[key])) return T("invalidColor");
+      }
+      try {
+        new RegExp(rule.pattern, rule.ignoreCase ? "i" : "");
+      } catch (e) {
+        return String(e.message || e);
+      }
+      return null;
+    }
+
+    function issueFor(rule) {
+      return localIssue(rule);
+    }
+
+    function styleOf(rule) {
+      const styles = (rule.styles || []).filter((s) => stylesList.includes(s));
+      return {
+        fg: paletteNameFor(rule.foreground),
+        bg: paletteNameFor(rule.background),
+        styles
+      };
+    }
+
+    function hasStyle(style) {
+      return !!(style.fg || style.bg || (style.styles && style.styles.length));
+    }
+
+    function compile(rules) {
+      const out = [];
+      for (const rule of rules) {
+        if (!rule.enabled || localIssue(rule)) continue;
+        out.push({ rule, src: rule.pattern, flags: rule.ignoreCase ? "im" : "m" });
+      }
+      return out;
+    }
+
+    function sameCell(a, b) {
+      if (a === b) return true;
+      if (!a || !b) return false;
+      if (a.fg !== b.fg || a.bg !== b.bg || a.styles.length !== b.styles.length) return false;
+      for (let i = 0; i < a.styles.length; i += 1) if (a.styles[i] !== b.styles[i]) return false;
+      return true;
+    }
+
+    function highlightLine(line, compiled) {
+      const cells = new Array(line.length);
+      let whole = null;
+      for (const item of compiled) {
+        if (!item.rule.wholeLine) continue;
+        let re;
+        try { re = new RegExp(item.src, item.flags); } catch { continue; }
+        if (!re.test(line)) continue;
+        whole = styleOf(item.rule);
+        const copy = { fg: whole.fg, bg: whole.bg, styles: whole.styles.slice() };
+        for (let i = 0; i < cells.length; i += 1) cells[i] = { fg: copy.fg, bg: copy.bg, styles: copy.styles.slice() };
+        break;
+      }
+      const claimed = new Uint8Array(line.length);
+      for (const item of compiled) {
+        if (item.rule.wholeLine) continue;
+        const style = styleOf(item.rule);
+        if (!hasStyle(style)) continue;
+        let re;
+        try { re = new RegExp(item.src, item.flags + "g"); } catch { continue; }
+        let count = 0;
+        for (const match of line.matchAll(re)) {
+          if (count >= 200) break;
+          count += 1;
+          if (!match[0].length) continue;
+          const start = match.index;
+          const end = start + match[0].length;
+          for (let i = start; i < end; i += 1) {
+            if (claimed[i]) continue;
+            const cell = cells[i] || (cells[i] = { fg: null, bg: null, styles: [] });
+            if (style.fg) cell.fg = style.fg;
+            if (style.bg) cell.bg = style.bg;
+            for (const s of style.styles) if (!cell.styles.includes(s)) cell.styles.push(s);
+            claimed[i] = 1;
+          }
+        }
+      }
+      const spans = [];
+      let i = 0;
+      while (i < line.length) {
+        const cell = cells[i];
+        const start = i;
+        while (i < line.length && sameCell(cells[i], cell)) i += 1;
+        if (cell && hasStyle(cell)) spans.push({ s: start, e: i, fg: cell.fg, bg: cell.bg, styles: cell.styles });
+      }
+      return { text: line, spans, whole };
+    }
+
+    function highlightText(text, rules) {
+      const compiled = compile(rules);
+      const lines = [];
+      let truncated = false;
+      const raw = text.split("\n");
+      for (let i = 0; i < raw.length; i += 1) {
+        if (i >= 500) { truncated = true; break; }
+        let line = raw[i].replace(/\r$/, "");
+        if (line.length > 2000) {
+          line = line.slice(0, 2000);
+          if (/[\uD800-\uDBFF]$/.test(line)) line = line.slice(0, -1);
+          truncated = true;
+        }
+        lines.push(highlightLine(line, compiled));
+      }
+      return { lines, truncated };
+    }
+
+    function spanClasses(span, mark) {
+      const cls = [];
+      if (span.fg) cls.push("fg-" + span.fg);
+      if (span.bg) cls.push("bg-" + span.bg);
+      for (const s of span.styles || []) cls.push("s-" + s);
+      if (mark && cls.length === 0) cls.push("match");
+      return cls.join(" ");
+    }
+
+    function paintLines(container, lines, numbers, mark) {
+      container.textContent = "";
+      if (!lines.length) {
+        container.appendChild(make("div", "empty-note", T("noOutput")));
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      lines.forEach((line, index) => {
+        const row = make("div", "log-line");
+        if (numbers) row.appendChild(make("span", "log-no", String(line.n != null ? line.n : index + 1)));
+        const text = make("span", "log-text");
+        if (line.whole && line.whole.bg) row.classList.add("bg-" + line.whole.bg);
+        let at = 0;
+        for (const span of line.spans || []) {
+          if (span.s > at) text.appendChild(document.createTextNode(line.text.slice(at, span.s)));
+          const piece = make("span", spanClasses(span, !!mark), line.text.slice(span.s, span.e));
+          text.appendChild(piece);
+          at = Math.max(at, span.e);
+        }
+        text.appendChild(document.createTextNode(line.text.slice(at) || "\u00a0"));
+        row.appendChild(text);
+        frag.appendChild(row);
+      });
+      container.appendChild(frag);
+    }
+
+    function toast(message, bad) {
+      const node = $("toast");
+      node.textContent = message;
+      node.classList.toggle("bad", !!bad);
+      node.hidden = false;
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => { node.hidden = true; }, 2600);
+    }
+
+    // ---- host transport ----------------------------------------------------
+
+    function send(message) {
+      if (hasHost) {
+        window.openidea.postMessage(JSON.stringify(message));
+      } else {
+        demoHandle(message);
+      }
+    }
+
+    function demoHandle(message) {
+      switch (message.op) {
+        case "save": {
+          const next = message.state;
+          if (!next || !Array.isArray(next.rules)) { toast(T("saveFailed"), true); return; }
+          if (next.rules.length > 100) { toast(T("tooMany"), true); return; }
+          state = next;
+          applied = state.enabled ? validEnabled() : 0;
+          issues = collectIssues();
+          renderAll(true);
+          break;
+        }
+        case "preset": {
+          const preset = presets.find((p) => p.name === message.name);
+          if (!preset) return;
+          if (state.rules.length + preset.rules.length > 100) { toast(T("tooMany"), true); return; }
+          for (const rule of preset.rules) state.rules.push({ ...rule, id: nextId() });
+          applied = state.enabled ? validEnabled() : 0;
+          issues = collectIssues();
+          renderAll(true);
+          scheduleSave();
+          break;
+        }
+        case "selection": {
+          previewText = SAMPLE_SELECTION;
+          switchTab("preview");
+          renderPreview();
+          toast(T("demoMode"));
+          break;
+        }
+        case "copy": {
+          const done = () => toast(T("copied"));
+          if (navigator.clipboard) navigator.clipboard.writeText(message.text).then(done, () => toast(T("copyFailed"), true));
+          else toast(T("copied"));
+          break;
+        }
+        case "reset": {
+          const defaults = demoPresets().find((p) => p.name === "levels");
+          state = { version: 1, enabled: true, rules: defaults.rules.map((r) => ({ ...r })) };
+          selected = 0;
+          applied = validEnabled();
+          issues = [];
+          renderAll(true);
+          break;
+        }
+        default:
+          break;
+      }
+    }
+
+    function validEnabled() {
+      return state.rules.filter((r) => r.enabled && !localIssue(r)).length;
+    }
+
+    function collectIssues() {
+      return state.rules
+        .map((rule) => ({ id: rule.id, name: rule.name || rule.pattern, error: localIssue(rule) }))
+        .filter((issue) => issue.error);
+    }
+
+    function nextId() {
+      let n = state.rules.length + 1;
+      while (state.rules.some((r) => r.id === "r" + n)) n += 1;
+      return "r" + n;
+    }
+
+    // ---- rules list and editor --------------------------------------------
+
+    function current() {
+      return selected >= 0 && selected < state.rules.length ? state.rules[selected] : null;
+    }
+
+    function renderList() {
+      const list = $("rules-list");
+      list.textContent = "";
+      $("list-count").textContent = String(state.rules.length);
+      const problems = new Map(issues.map((i) => [i.id, i.error]));
+      state.rules.forEach((rule, index) => {
+        // The host's check is authoritative; the local one only fills in
+        // before the first round-trip. Show exactly which rule is invalid.
+        const issue = problems.get(rule.id) || localIssue(rule);
+        const item = make("li", "rule" + (index === selected ? " selected" : "") + (rule.enabled ? "" : " off") + (issue ? " bad" : ""));
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", String(index === selected));
+        item.tabIndex = 0;
+        if (issue) {
+          const name = rule.name || rule.pattern || T("newRule");
+          item.title = T("invalidRuleTitle", String(index + 1), name) + "\n" +
+            T("invalidRulePattern") + rule.pattern + "\n" +
+            T("invalidRuleReason") + issue;
+          item.setAttribute("aria-label", name + ": " + issue);
+        } else {
+          item.title = rule.pattern || "";
+        }
+        item.appendChild(make("span", "num", String(index + 1)));
+        const dot = make("span", "dot" + (rule.foreground || rule.background ? "" : " none"));
+        const colour = rule.background || rule.foreground;
+        if (colour) dot.style.background = "var(--gc-" + colour + ")";
+        item.appendChild(dot);
+        const label = make("span", "label");
+        label.appendChild(make("span", "name", rule.name || rule.pattern || T("newRule")));
+        label.appendChild(make("span", "pat", rule.pattern || "\u2014"));
+        item.appendChild(label);
+        if (rule.wholeLine) item.appendChild(make("span", "flag line", "line"));
+        if (!rule.enabled) item.appendChild(make("span", "flag", "off"));
+        const power = make("button", "sw");
+        power.setAttribute("role", "switch");
+        power.setAttribute("aria-checked", String(!!rule.enabled));
+        power.setAttribute("aria-label", T("enabled"));
+        power.appendChild(make("span"));
+        power.addEventListener("click", (event) => {
+          event.stopPropagation();
+          rule.enabled = !rule.enabled;
+          renderAll();
+          scheduleSave();
+        });
+        item.appendChild(power);
+        item.addEventListener("click", () => selectRule(index));
+        item.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectRule(index);
+          } else if (event.key === "ArrowDown" && index + 1 < state.rules.length) {
+            event.preventDefault();
+            selectRule(index + 1);
+            list.children[index + 1]?.focus();
+          } else if (event.key === "ArrowUp" && index > 0) {
+            event.preventDefault();
+            selectRule(index - 1);
+            list.children[index - 1]?.focus();
+          }
+        });
+        list.appendChild(item);
+      });
+      $("list-empty").hidden = state.rules.length > 0;
+      if (!state.rules.length) $("list-empty").textContent = T("noRules");
+    }
+
+    function setField(id, value, force) {
+      const field = $(id);
+      if (force || document.activeElement !== field) field.value = value;
+    }
+
+    function fillEditor(force) {
+      const rule = current();
+      $("editor").hidden = !rule;
+      $("editor-empty").hidden = !!rule;
+      if (!rule) {
+        $("editor-empty").textContent = T("pickRule");
+        lastFilled = -1;
+        return;
+      }
+      const forceNow = force || lastFilled !== selected;
+      setField("e-name", rule.name || "", forceNow);
+      setField("e-pattern", rule.pattern || "", forceNow);
+      $("e-enabled").checked = !!rule.enabled;
+      $("e-whole").checked = !!rule.wholeLine;
+      $("e-ignore").checked = !!rule.ignoreCase;
+      const issue = localIssue(rule);
+      $("e-pattern").classList.toggle("invalid", !!issue);
+      $("e-error").textContent = issue || "";
+      $("e-length").textContent = byteLength(rule.pattern || "") + " / 512";
+      renderPalette();
+      renderChips();
+      renderMini();
+      lastFilled = selected;
+    }
+
+    function selectRule(index) {
+      selected = index;
+      renderList();
+      fillEditor(true);
+    }
+
+    const COLOUR_FIELDS = [
+      ["fg-editor", "fg-error", "foreground"],
+      ["bg-editor", "bg-error", "background"],
+      ["statusbar-editor", "statusbar-error", "statusBar"],
+      ["console-editor", "console-error", "console"]
+    ];
+
+    function commitColour(key, value, refresh) {
+      const r = current();
+      if (!r) return;
+      r[key] = value;
+      if (refresh !== false) {
+        fillEditor();
+        renderList();
+        renderMini();
+      }
+      scheduleSave();
+    }
+
+    function renderPalette() {
+      const rule = current();
+      const rgbList = paletteRgb.length ? paletteRgb : DEFAULT_PALETTE_RGB;
+      for (const [containerId, errorId, key] of COLOUR_FIELDS) {
+        const box = $(containerId);
+        box.textContent = "";
+        const raw = rule ? rule[key] : null;
+        const parsed = parseColor(raw);
+
+        // Preview swatch: opens the native colour picker when available.
+        const preview = make("button", "color-preview");
+        preview.type = "button";
+        preview.title = raw || "None";
+        preview.style.setProperty("--c", parsed ? toHex(parsed) : "transparent");
+        preview.setAttribute("aria-label", key + " colour preview");
+        const picker = document.createElement("input");
+        picker.type = "color";
+        picker.value = parsed ? toHex(parsed) : "#ffffff";
+        picker.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+        picker.addEventListener("input", () => commitColour(key, picker.value));
+        preview.addEventListener("click", () => { try { picker.click(); } catch (e) { /* no-op */ } });
+        box.appendChild(preview);
+        box.appendChild(picker);
+
+        // HEX / palette-name text field.
+        const hex = make("input", "hex");
+        hex.type = "text";
+        hex.spellcheck = false;
+        hex.value = raw || "";
+        hex.placeholder = "none";
+        hex.setAttribute("aria-label", key + " colour value");
+        const applyText = () => {
+          const v = hex.value.trim();
+          if (!v) { commitColour(key, null); return; }
+          if (!parseColor(v)) {
+            $(errorId).textContent = T("invalidColor");
+            hex.classList.add("invalid");
+            return;
+          }
+          $(errorId).textContent = "";
+          hex.classList.remove("invalid");
+          commitColour(key, v, false);
+          preview.style.setProperty("--c", toHex(parseColor(v)));
+          preview.title = v;
+        };
+        hex.addEventListener("change", applyText);
+        hex.addEventListener("blur", applyText);
+        hex.addEventListener("keydown", (e) => { if (e.key === "Enter") { applyText(); e.preventDefault(); } });
+        box.appendChild(hex);
+
+        // R / G / B spin boxes. Empty when the field has no colour.
+        const rgbVals = parsed || { r: "", g: "", b: "" };
+        for (const [label, chan] of [["R", "r"], ["G", "g"], ["B", "b"]]) {
+          box.appendChild(make("span", "rgb-label", label + ":"));
+          const boxInput = make("input", "rgb-box");
+          boxInput.type = "number";
+          boxInput.min = "0";
+          boxInput.max = "255";
+          boxInput.value = String(rgbVals[chan]);
+          boxInput.setAttribute("aria-label", key + " " + label);
+          boxInput.addEventListener("change", () => {
+            const base = parseColor(raw) || { r: 0, g: 0, b: 0 };
+            let n = Number(boxInput.value);
+            if (!Number.isFinite(n)) n = 0;
+            n = Math.max(0, Math.min(255, Math.round(n)));
+            boxInput.value = String(n);
+            base[chan] = n;
+            commitColour(key, toHex(base));
+          });
+          box.appendChild(boxInput);
+        }
+
+        // None button.
+        const none = make("button", "swatch none", "\u00d7");
+        none.type = "button";
+        none.title = "None";
+        none.setAttribute("aria-pressed", String(!raw));
+        none.addEventListener("click", () => commitColour(key, null));
+        box.appendChild(none);
+
+        // Palette swatches (from the built-in palette; HEX values are shown).
+        for (let i = 0; i < palette.length; i += 1) {
+          const colour = palette[i];
+          const button = make("button", "swatch");
+          button.type = "button";
+          button.style.setProperty("--c", rgbList[i] || "var(--gc-" + colour + ")");
+          button.title = colour + " " + (rgbList[i] || "");
+          button.setAttribute("aria-label", colour);
+          button.setAttribute("aria-pressed", String(!!raw && parseColor(raw) && toHex(parseColor(raw)) === (rgbList[i] || "").toLowerCase()));
+          button.addEventListener("click", () => {
+            const r = current();
+            if (!r) return;
+            const hexVal = rgbList[i] || colour;
+            commitColour(key, r[key] === hexVal ? null : hexVal);
+          });
+          box.appendChild(button);
+        }
+        $(errorId).textContent = "";
+      }
+      $("colour-note").textContent = T("colourNote");
+    }
+
+    function renderChips() {
+      const rule = current();
+      const box = $("style-chips");
+      box.textContent = "";
+      for (const style of stylesList) {
+        const on = !!rule && (rule.styles || []).includes(style);
+        const button = make("button", "chip", style);
+        button.setAttribute("aria-pressed", String(on));
+        button.addEventListener("click", () => {
+          const r = current();
+          if (!r) return;
+          const set = new Set(r.styles || []);
+          set.has(style) ? set.delete(style) : set.add(style);
+          r.styles = stylesList.filter((s) => set.has(s));
+          fillEditor();
+          renderList();
+          scheduleSave();
+        });
+        box.appendChild(button);
+      }
+    }
+
+    function renderMini() {
+      const rule = current();
+      const line = $("mini-input").value;
+      if (!rule) { $("mini-preview").textContent = ""; return; }
+      const result = highlightLine(line, compile([rule]));
+      paintLines($("mini-preview"), [result], false, false);
+    }
+
+    function scheduleSave() {
+      dirty = true;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        dirty = false;
+        send({ op: "save", state, seq: ++saveSeq });
+      }, 350);
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => {
+        if (tab === "preview") renderPreview();
+        renderIssues();
+        renderSummary();
+      }, 60);
+    }
+
+    // ---- preview -----------------------------------------------------------
+
+    function renderSummary() {
+      const count = state.rules.length;
+      $("summary").textContent = count === 1 ? T("oneRule") : T("nRules", count);
+      $("applied").textContent = T("applied", applied);
+      $("applied").classList.toggle("ok", state.enabled && applied > 0);
+      $("power").setAttribute("aria-checked", String(!!state.enabled));
+      const local = collectIssues();
+      const byId = new Map();
+      for (const item of local) byId.set(item.id, item.error);
+      for (const item of issues) byId.set(item.id, item.error);
+      const bad = byId.size;
+      const badge = $("problem-badge");
+      badge.hidden = bad === 0;
+      badge.textContent = T("invalid", bad);
+      if (bad) {
+        const lines = [...byId].map(([id, error]) => {
+          const rule = state.rules.find((r) => r.id === id);
+          return (rule ? rule.name || rule.pattern : id) + ": " + error;
+        });
+        badge.title = T("invalidRulesHint") + "\n" + lines.join("\n");
+      } else {
+        badge.removeAttribute("title");
+      }
+      $("list-title").textContent = T("rules");
+    }
+
+    function renderIssues() {
+      const all = new Map();
+      for (const issue of collectIssues()) all.set(issue.id, issue);
+      for (const issue of issues) all.set(issue.id || issue.name || "host", issue);
+      const box = $("preview-issues");
+      box.textContent = "";
+      box.hidden = all.size === 0;
+      for (const issue of all.values()) {
+        const node = make("div", "issue");
+        const name = make("b", null, (issue.name || issue.id || "rule") + ": ");
+        node.appendChild(name);
+        node.appendChild(document.createTextNode(issue.error));
+        box.appendChild(node);
+      }
+    }
+
+    function renderPreview() {
+      const result = highlightText(previewText, state.rules);
+      paintLines($("preview-log"), result.lines, true);
+      $("preview-count").textContent = T("lines", result.lines.length);
+      $("preview-truncated").hidden = !result.truncated;
+      renderIssues();
+      clearTimeout(previewSendTimer);
+      previewSendTimer = setTimeout(() => {
+        previewSeq += 1;
+        send({ op: "preview", seq: previewSeq, text: previewText });
+      }, 140);
+    }
+
+    // ---- filter ------------------------------------------------------------
+
+    function localFilter(text, pattern, mode, ignoreCase) {
+      if (!pattern) return { lines: [], total: 0, truncated: false, error: T("emptyPattern"), copy: "" };
+      let probe;
+      try { probe = new RegExp(pattern, ignoreCase ? "i" : ""); } catch (e) { return { lines: [], total: 0, truncated: false, error: String(e.message || e), copy: "" }; }
+      void probe;
+      const out = [];
+      const kept = [];
+      let total = 0;
+      let truncated = false;
+      const lines = text.split("\n");
+      for (let i = 0; i < lines.length; i += 1) {
+        let line = lines[i].replace(/\r$/, "");
+        if (line.length > 2000) { line = line.slice(0, 2000); truncated = true; }
+        const spans = [];
+        let re;
+        try { re = new RegExp(pattern, ignoreCase ? "ig" : "g"); } catch { continue; }
+        for (const match of line.matchAll(re)) {
+          spans.push({ s: match.index, e: match.index + match[0].length, fg: null, bg: null, styles: [] });
+          if (spans.length >= 200) break;
+        }
+        const matched = spans.length > 0;
+        const keep = mode === "exclude" ? !matched : matched;
+        if (!keep) continue;
+        total += 1;
+        kept.push(line);
+        if (out.length < 500) out.push({ n: i + 1, text: line, spans });
+      }
+      return { lines: out, total, truncated: truncated || total > out.length, error: null, copy: kept.join("\n") };
+    }
+
+    function renderFilter(result, sourceLines) {
+      filterResult = result;
+      paintLines($("filter-results"), result.lines, true, true);
+      if (!result.lines.length && !result.error) {
+        $("filter-results").textContent = "";
+        const typed = $("filter-pattern").value.trim();
+        $("filter-results").appendChild(make("div", "empty-note", T(typed ? "noMatches" : "emptyFilter")));
+      }
+      $("filter-error").textContent = result.error || "";
+      let count = T("ofLines", result.total, sourceLines);
+      if (result.truncated) count += " \u00b7 " + T("showing", 500);
+      $("filter-count").textContent = count;
+      const badge = $("filter-issues");
+      badge.hidden = !result.error;
+      badge.textContent = result.error || "";
+      $("filter-copy").disabled = !result.lines.length;
+    }
+
+    function runFilter() {
+      const text = $("filter-text").value;
+      const pattern = $("filter-pattern").value;
+      const mode = $("filter-mode").value;
+      const ignoreCase = $("filter-ignore").checked;
+      const local = localFilter(text, pattern, mode, ignoreCase);
+      renderFilter(local, text.split("\n").length);
+      filterSeq += 1;
+      const seq = filterSeq;
+      send({ op: "filter", seq, text, pattern, mode, ignoreCase });
+    }
+
+    // ---- tabs --------------------------------------------------------------
+
+    function switchTab(name) {
+      tab = name;
+      for (const button of document.querySelectorAll(".tabs button")) {
+        button.setAttribute("aria-selected", String(button.dataset.tab === name));
+      }
+      $("pane-rules").hidden = name !== "rules";
+      $("pane-preview").hidden = name !== "preview";
+      $("pane-filter").hidden = name !== "filter";
+      if (name === "preview") renderPreview();
+      if (name === "filter") {
+        if (!$("filter-text").value) $("filter-text").value = SAMPLE_LOG;
+        if (!hasHost && !filterAutoRan && $("filter-pattern").value.trim()) {
+          filterAutoRan = true;
+          runFilter();
+        }
+      }
+    }
+
+    function renderAll(forceEditor) {
+      selectFallback();
+      renderList();
+      fillEditor(forceEditor === true);
+      renderSummary();
+      if (tab === "preview") renderPreview();
+      renderIssues();
+    }
+
+    function selectFallback() {
+      if (!state.rules.length) { selected = -1; return; }
+      if (selected < 0 || selected >= state.rules.length) selected = 0;
+    }
+
+    // ---- modal -------------------------------------------------------------
+
+    function openModal(kind) {
+      modalMode = kind;
+      const isImport = kind === "import";
+      $("modal-title").textContent = T(isImport ? "importTitle" : "exportTitle");
+      $("modal-hint").textContent = T(isImport ? "importHint" : "exportHint");
+      $("modal-text").hidden = false;
+      $("modal-text").value = isImport ? "" : JSON.stringify(state, null, 2);
+      $("modal-text").readOnly = !isImport;
+      $("modal-apply").hidden = !isImport;
+      $("modal-copy").hidden = isImport;
+      $("modal-error").textContent = "";
+      $("overlay").hidden = false;
+      setTimeout(() => $("modal-text").focus(), 0);
+    }
+
+    function openConfirm() {
+      modalMode = "reset";
+      $("modal-title").textContent = T("reset");
+      $("modal-hint").textContent = T("resetHint");
+      $("modal-text").hidden = true;
+      $("modal-text").value = "";
+      $("modal-text").readOnly = true;
+      $("modal-apply").hidden = false;
+      $("modal-copy").hidden = true;
+      $("modal-error").textContent = "";
+      $("overlay").hidden = false;
+      $("modal-apply").focus();
+    }
+
+    function closeModal() {
+      $("overlay").hidden = true;
+      modalMode = null;
+    }
+
+    function applyImport() {
+      if (modalMode === "reset") {
+        closeModal();
+        send({ op: "reset" });
+        return;
+      }
+      let value;
+      try {
+        value = JSON.parse($("modal-text").value);
+      } catch (e) {
+        $("modal-error").textContent = String(e.message || e);
+        return;
+      }
+      const next = Array.isArray(value) ? { version: 1, enabled: true, rules: value } : value && value.state ? value.state : value;
+      if (!next || !Array.isArray(next.rules)) {
+        $("modal-error").textContent = T("importBad");
+        return;
+      }
+      if (next.rules.length > 100) {
+        $("modal-error").textContent = T("tooMany");
+        return;
+      }
+      state = {
+        version: 1,
+        enabled: next.enabled !== false,
+        rules: next.rules.map((rule, index) => ({
+          id: rule.id || "r" + (index + 1),
+          name: rule.name || "",
+          pattern: rule.pattern || "",
+          ignoreCase: !!rule.ignoreCase,
+          wholeLine: rule.wholeLine !== false,
+          enabled: rule.enabled !== false,
+          foreground: rule.foreground || null,
+          background: rule.background || null,
+          styles: Array.isArray(rule.styles) ? rule.styles : []
+        }))
+      };
+      selected = state.rules.length ? 0 : -1;
+      closeModal();
+      renderAll(true);
+      send({ op: "save", state, seq: ++saveSeq });
+      toast(T("imported"));
+    }
+
+    // ---- wiring ------------------------------------------------------------
+
+    for (const button of document.querySelectorAll(".tabs button")) {
+      button.addEventListener("click", () => switchTab(button.dataset.tab));
+    }
+
+    // Language toggle: pinned locally so host state messages cannot undo it.
+    $("lang-btn").addEventListener("click", () => {
+      locale = zh() ? "en" : "zh";
+      localePinned = true;
+      try { localStorage.setItem(LOCALE_KEY, locale); } catch {}
+      localizeChrome();
+      const presetSelect = $("preset");
+      const currentPreset = presetSelect.value;
+      presetSelect.textContent = "";
+      const placeholder = make("option", null, T("presets"));
+      placeholder.value = "";
+      presetSelect.appendChild(placeholder);
+      for (const preset of presets) {
+        const option = make("option", null, preset.label);
+        option.value = preset.name;
+        presetSelect.appendChild(option);
+      }
+      presetSelect.value = currentPreset;
+      renderAll(true);
+    });
+
+    // Donation QR (inlined data URI; the sandbox cannot load external files).
+    $("donate-btn").addEventListener("click", () => {
+      $("donate-overlay").hidden = false;
+    });
+    $("donate-close").addEventListener("click", () => {
+      $("donate-overlay").hidden = true;
+    });
+    $("donate-overlay").addEventListener("click", (event) => {
+      if (event.target === $("donate-overlay")) $("donate-overlay").hidden = true;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !$("donate-overlay").hidden) $("donate-overlay").hidden = true;
+    });
+
+    $("power").addEventListener("click", () => {
+      state.enabled = !state.enabled;
+      renderSummary();
+      toast(T(state.enabled ? "ruleOn" : "ruleOff"));
+      send({ op: "save", state, seq: ++saveSeq });
+    });
+
+    $("e-name").addEventListener("input", () => {
+      const rule = current();
+      if (!rule) return;
+      rule.name = $("e-name").value;
+      renderList();
+      scheduleSave();
+    });
+    $("e-pattern").addEventListener("input", () => {
+      const rule = current();
+      if (!rule) return;
+      rule.pattern = $("e-pattern").value;
+      $("e-length").textContent = byteLength(rule.pattern) + " / 512";
+      const issue = localIssue(rule);
+      $("e-pattern").classList.toggle("invalid", !!issue);
+      $("e-error").textContent = issue || "";
+      renderList();
+      renderMini();
+      scheduleSave();
+    });
+    $("e-pattern").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        renderPreview();
+      }
+    });
+    $("e-enabled").addEventListener("change", () => {
+      const rule = current();
+      if (!rule) return;
+      rule.enabled = $("e-enabled").checked;
+      renderAll();
+      scheduleSave();
+    });
+    $("e-whole").addEventListener("change", () => {
+      const rule = current();
+      if (!rule) return;
+      rule.wholeLine = $("e-whole").checked;
+      renderList();
+      renderMini();
+      scheduleSave();
+    });
+    $("e-ignore").addEventListener("change", () => {
+      const rule = current();
+      if (!rule) return;
+      rule.ignoreCase = $("e-ignore").checked;
+      renderMini();
+      scheduleSave();
+    });
+    $("mini-input").addEventListener("input", renderMini);
+
+    $("add").addEventListener("click", () => {
+      if (state.rules.length >= 100) { toast(T("tooMany"), true); return; }
+      const rule = {
+        id: nextId(), name: T("newRule"), pattern: "", ignoreCase: true, wholeLine: true,
+        enabled: true, foreground: "bright-yellow", background: null, styles: []
+      };
+      state.rules.push(rule);
+      selected = state.rules.length - 1;
+      renderAll(true);
+      $("e-pattern").focus();
+      scheduleSave();
+    });
+    $("dup").addEventListener("click", () => {
+      const rule = current();
+      if (!rule) return;
+      if (state.rules.length >= 100) { toast(T("tooMany"), true); return; }
+      const copy = JSON.parse(JSON.stringify(rule));
+      copy.id = nextId();
+      copy.name = (rule.name || T("newRule")) + " " + T("copySuffix");
+      state.rules.splice(selected + 1, 0, copy);
+      selected += 1;
+      renderAll(true);
+      scheduleSave();
+    });
+    $("del").addEventListener("click", () => {
+      if (!current()) return;
+      state.rules.splice(selected, 1);
+      selected = Math.min(selected, state.rules.length - 1);
+      renderAll(true);
+      scheduleSave();
+    });
+    $("up").addEventListener("click", () => {
+      if (selected <= 0) return;
+      const rule = state.rules[selected];
+      state.rules[selected] = state.rules[selected - 1];
+      state.rules[selected - 1] = rule;
+      selected -= 1;
+      renderAll(true);
+      scheduleSave();
+    });
+    $("down").addEventListener("click", () => {
+      if (selected < 0 || selected >= state.rules.length - 1) return;
+      const rule = state.rules[selected];
+      state.rules[selected] = state.rules[selected + 1];
+      state.rules[selected + 1] = rule;
+      selected += 1;
+      renderAll(true);
+      scheduleSave();
+    });
+
+    $("preset").addEventListener("change", (event) => {
+      const name = event.target.value;
+      event.target.value = "";
+      if (!name) return;
+      send({ op: "preset", name });
+    });
+
+    $("import").addEventListener("click", () => openModal("import"));
+    $("export").addEventListener("click", () => openModal("export"));
+    $("reset").addEventListener("click", openConfirm);
+
+    $("use-selection").addEventListener("click", () => {
+      send({ op: "selection" });
+    });
+    $("preview-sample").addEventListener("click", () => {
+      previewText = SAMPLE_LOG;
+      renderPreview();
+    });
+
+    $("filter-run").addEventListener("click", runFilter);
+    $("filter-sample").addEventListener("click", () => {
+      $("filter-text").value = SAMPLE_LOG;
+      if (!$("filter-pattern").value) $("filter-pattern").value = "ERROR|WARN";
+      runFilter();
+    });
+    $("filter-clear").addEventListener("click", () => {
+      $("filter-text").value = "";
+      $("filter-pattern").value = "";
+      renderFilter({ lines: [], total: 0, truncated: false, error: null, copy: "" }, 0);
+    });
+    $("filter-copy").addEventListener("click", () => {
+      send({ op: "copy", text: filterResult.copy || filterResult.lines.map((l) => l.text).join("\n") });
+    });
+    let filterTimer = 0;
+    for (const id of ["filter-text", "filter-pattern"]) {
+      $(id).addEventListener("input", () => {
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(() => { if ($("filter-pattern").value) runFilter(); }, 300);
+      });
+    }
+    $("filter-ignore").addEventListener("change", () => { if ($("filter-pattern").value) runFilter(); });
+    $("filter-mode").addEventListener("change", () => { if ($("filter-pattern").value) runFilter(); });
+
+    $("modal-close").addEventListener("click", closeModal);
+    $("overlay").addEventListener("mousedown", (event) => { if (event.target === $("overlay")) closeModal(); });
+    $("modal-copy").addEventListener("click", () => {
+      send({ op: "copy", text: $("modal-text").value });
+    });
+    $("modal-apply").addEventListener("click", applyImport);
+    $("modal-text").addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && modalMode === "import") {
+        event.preventDefault();
+        applyImport();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !$("overlay").hidden) closeModal();
+    });
+
+    // The plugin's replies.
+    if (hasHost) {
+      window.openidea.onMessage((raw) => {
+        let message;
+        try { message = JSON.parse(raw); } catch { return; }
+        switch (message.op) {
+          case "state": {
+            const editing = dirty && document.activeElement && document.activeElement.closest && document.activeElement.closest("#editor");
+            if (!editing && message.state && Array.isArray(message.state.rules)) state = message.state;
+            if (typeof message.applied === "number") applied = message.applied;
+            if (message.locale && !localePinned) {
+              const next = String(message.locale).toLowerCase().startsWith("zh") ? "zh" : "en";
+              if (next !== locale) {
+                locale = next;
+                localizeChrome();
+                renderAll();
+              }
+            }
+            if (Array.isArray(message.presets)) presets = message.presets;
+            if (Array.isArray(message.palette)) palette = message.palette;
+            if (Array.isArray(message.paletteRgb)) paletteRgb = message.paletteRgb;
+            if (Array.isArray(message.styles)) stylesList = message.styles;
+            if (Array.isArray(message.errors)) issues = message.errors;
+            if (message.error) toast(message.error, true);
+            if (editing) {
+              renderSummary();
+              renderIssues();
+            } else {
+              renderAll();
+            }
+            break;
+          }
+          case "error":
+            toast(message.error || T("saveFailed"), true);
+            break;
+          case "preview": {
+            if (message.seq !== previewSeq || !Array.isArray(message.lines)) return;
+            paintLines($("preview-log"), message.lines, true);
+            $("preview-truncated").hidden = !message.truncated;
+            break;
+          }
+          case "filter-result": {
+            if (message.seq !== filterSeq) return;
+            renderFilter({
+              lines: message.lines || [],
+              total: message.total || 0,
+              truncated: !!message.truncated,
+              error: message.error || null,
+              copy: (message.lines || []).map((l) => l.text).join("\n")
+            }, $("filter-text").value.split("\n").length);
+            break;
+          }
+          case "selection": {
+            if (message.error) { toast(message.error, true); return; }
+            if (typeof message.text !== "string" || !message.text.trim()) { toast(T("noSelection"), true); return; }
+            previewText = message.text;
+            switchTab("preview");
+            break;
+          }
+          case "copied":
+            toast(T("copied"));
+            break;
+          default:
+            break;
+        }
+      });
+    }
+
+    // Presets in the menu.
+    for (const preset of presets) {
+      const option = make("option", null, preset.label);
+      option.value = preset.name;
+      $("preset").appendChild(option);
+    }
+
+    if (!zh()) {
+      // English labels are already in the markup; translate the fixed ones.
+    }
+    function localizeChrome() {
+      $("tab-rules").textContent = T("rules");
+      $("tab-preview").textContent = T("preview");
+      $("tab-filter").textContent = T("filter");
+      $("cap-name").textContent = T("name");
+      $("cap-state").textContent = T("state");
+      $("cap-pattern").textContent = T("pattern");
+      $("cap-fg").textContent = T("foreground");
+      $("cap-bg").textContent = T("background");
+      $("cap-style").textContent = T("textStyle");
+      $("cap-test").textContent = T("testRule");
+      $("cap-test-hint").textContent = T("testHint");
+      $("cap-filter-pattern").textContent = T("pattern");
+      $("cap-filter-mode").textContent = T("mode");
+      $("lbl-enabled").textContent = T("enabled");
+      $("lbl-whole").textContent = T("wholeLine");
+      $("lbl-ignore").textContent = T("ignoreCase");
+      $("lbl-filter-ignore").textContent = T("ignoreCase");
+      $("add").textContent = T("add");
+      $("dup").textContent = T("duplicate");
+      $("del").textContent = T("remove");
+      $("import").textContent = T("import");
+      $("export").textContent = T("export");
+      $("reset").textContent = T("reset");
+      $("use-selection").textContent = T("useSelection");
+      $("preview-sample").textContent = T("sampleLog");
+      $("filter-run").textContent = T("run");
+      $("filter-sample").textContent = T("sampleLog");
+      $("filter-clear").textContent = T("clear");
+      $("filter-copy").textContent = T("copy");
+      $("modal-copy").textContent = T("copy");
+      $("modal-apply").textContent = T("apply");
+      $("modal-close").setAttribute("aria-label", T("close"));
+      $("filter-mode").options[0].textContent = T("include");
+      $("filter-mode").options[1].textContent = T("exclude");
+      $("preset").options[0].textContent = T("presets");
+      $("note-title").textContent = T("noteTitle");
+      $("note-body").textContent = T("noteBody");
+      $("power").title = T("enabled");
+      $("power").setAttribute("aria-label", T("enabled"));
+      $("lang-btn").textContent = zh() ? "中" : "EN";
+      $("lang-btn").title = T("switchLanguage");
+      $("lang-btn").setAttribute("aria-label", T("switchLanguage"));
+      $("donate-btn").title = T("donate");
+      $("donate-btn").setAttribute("aria-label", T("donate"));
+      $("donate-label").textContent = T("donate");
+      $("donate-title").textContent = T("donate");
+      $("donate-text").textContent = T("donateHint");
+    }
+
+    localizeChrome();
+    if (!hasHost) {
+      $("filter-text").value = SAMPLE_LOG;
+      $("filter-pattern").value = "ERROR|WARN";
+    }
+    renderAll(true);
+    renderFilter({ lines: [], total: 0, truncated: false, error: null, copy: "" }, 0);
+    if (hasHost) {
+      window.openidea.postMessage(JSON.stringify({ op: "ready", seq: 1 }));
+    } else {
+      renderPreview();
+      toast(T("demoMode"));
+    }
+    const hash = (location.hash || "").replace("#", "");
+    switchTab(["rules", "preview", "filter"].includes(hash) ? hash : "rules");
+  })();
+</script>
