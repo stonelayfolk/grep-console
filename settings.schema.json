@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "language": {
+      "type": "string",
+      "title": "Interface language",
+      "description": "Language for rule names, presets and notifications. The panel also has a quick 中/EN toggle.",
+      "enum": ["zh-CN", "en"],
+      "default": "zh-CN"
+    }
+  }
+}
