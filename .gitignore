@@ -1,0 +1,6 @@
+/target/
+/dist/plugin.wasm
+*.key
+*.pem
+.cargo-home/
+.DS_Store
