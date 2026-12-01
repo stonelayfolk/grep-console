@@ -1,0 +1,59 @@
+id = "codecrew.grep-console"
+name = "Grep Console"
+version = "0.1.0"
+description = "Grep Console for OpenIDEA: regex rules that colour Run and Debug console lines and matches, a rule editor with live preview, presets, import/export, highlight-selection and a log filter."
+authors = ["codecrew"]
+license = "Apache-2.0"
+change-notes = "0.1.0 - first release: console highlight rules, rule editor with live preview, presets, import/export, highlight selection, log text filter."
+categories = ["tools"]
+engines.openidea = "^1.12"
+wasm = "dist/plugin.wasm"
+icon = "icons/grep-console.svg"
+activation = ["on-startup-finished", "on-view:grep-console", "on-command:*"]
+
+[capabilities]
+required = ["storage", "editor.read", "clipboard"]
+
+[contributes.settings]
+schema = "settings.schema.json"
+
+[[contributes.commands]]
+id = "open"
+title = "Grep Console: Open Rules"
+category = "Grep Console"
+
+[[contributes.commands]]
+id = "toggle"
+title = "Grep Console: Toggle Highlighting"
+category = "Grep Console"
+
+[[contributes.commands]]
+id = "highlight-selection"
+title = "Grep Console: Highlight Selection"
+category = "Grep Console"
+
+[[contributes.commands]]
+id = "reset"
+title = "Grep Console: Restore Default Rules"
+category = "Grep Console"
+
+[[contributes.views]]
+id = "grep-console"
+title = "Grep Console"
+icon = "icons/grep-console.svg"
+location = "bottom"
+
+[[contributes.menus]]
+menu = "editor.context"
+command = "highlight-selection"
+
+[[contributes.menus]]
+menu = "tools"
+command = "open"
+
+[[contributes.statusBar]]
+id = "rules"
+text = "Grep"
+tooltip = "Grep Console rules"
+command = "open"
+priority = 60
