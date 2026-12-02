@@ -57,7 +57,7 @@ cp target/wasm32-wasip2/release/openidea_plugin_grep_console.wasm dist/plugin.wa
 ## 安装
 
 在 OpenIDEA 中打开 **设置 › 插件 › 插件市场**，搜索 "Grep Console"；或使用本仓库
-Release 中的 `stonelayfork.grep-console.0.1.0.oiplugin`，通过
+Release 中的 `stonelayfork.grep-console.0.1.1.oiplugin`，通过
 **设置 › 插件 › 从插件包文件安装…** 安装。
 
 ## 许可
