@@ -1,12 +1,14 @@
 id = "stonelayfork.grep-console"
 name = "Grep Console"
-version = "0.1.0"
+version = "0.1.1"
 description = "Grep Console for OpenIDEA: regex rules that colour Run and Debug console lines and matches, a rule editor with live preview, presets, import/export, highlight-selection and a log filter."
+description-file = "description.md"
 authors = ["来点下午茶"]
 license = "Apache-2.0"
-change-notes = "0.1.0 - first release: console highlight rules, rule editor with live preview, presets, import/export, highlight selection, log text filter."
+change-notes = "0.1.1 - bilingual Overview and What's New with screenshot links."
+change-notes-file = "CHANGELOG.md"
 categories = ["tools"]
-engines.openidea = "^1.12"
+engines.openidea = "^1.18"
 wasm = "dist/plugin.wasm"
 icon = "icons/grep-console.svg"
 activation = ["on-startup-finished", "on-view:grep-console", "on-command:*"]
