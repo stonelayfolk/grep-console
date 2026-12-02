@@ -65,7 +65,7 @@ data, so it can be opened in a browser for a quick look.
 ## Install
 
 In OpenIDEA: **Settings › Plugins › Marketplace**, search for "Grep Console",
-or install `stonelayfork.grep-console.0.1.0.oiplugin` from this repository's
+or install `stonelayfork.grep-console.0.1.1.oiplugin` from this repository's
 releases via **Settings › Plugins › Install Plugin from Disk…**.
 
 ## License
