@@ -12,9 +12,9 @@ Grep Console brings IntelliJ-style console highlighting to OpenIDEA. Define rege
 
 **Screenshots** (click to open in your browser; images are hosted in the source repository because the IDE's plugin-detail panel does not render embedded images)
 
-- [Rule editor — 10 rules, colours and styles](https://github.com/stonelayfork/grep-console/blob/main/screenshots/rules.png)
-- [Live preview — 15 sample log lines highlighted](https://github.com/stonelayfork/grep-console/blob/main/screenshots/preview.png)
-- [Log filter — regex keep/drop with line numbers](https://github.com/stonelayfork/grep-console/blob/main/screenshots/filter.png)
-- [Donation — WeChat donation QR](https://github.com/stonelayfork/grep-console/blob/main/screenshots/donate.png)
+- [Rule editor — 10 rules, colours and styles](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/rules.png)
+- [Live preview — 15 sample log lines highlighted](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/preview.png)
+- [Log filter — regex keep/drop with line numbers](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/filter.png)
+- [Donation — WeChat donation QR](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/donate.png)
 
-Homepage: https://github.com/stonelayfork/grep-console
+Homepage: https://github.com/stonelayfolk/grep-console
