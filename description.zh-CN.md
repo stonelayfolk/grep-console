@@ -12,9 +12,9 @@ Grep Console 把 IntelliJ 风格的控制台高亮带到 OpenIDEA。用正则规
 
 **界面截图**（点击在浏览器中打开；图片托管在源码仓库，因为 IDE 插件详情页不渲染内嵌图片）
 
-- [规则编辑器 —— 10 条规则、颜色与样式](https://github.com/stonelayfork/grep-console/blob/main/screenshots/rules.png)
-- [实时预览 —— 15 行示例日志高亮效果](https://github.com/stonelayfork/grep-console/blob/main/screenshots/preview.png)
-- [日志过滤 —— 正则保留/排除与行号](https://github.com/stonelayfork/grep-console/blob/main/screenshots/filter.png)
-- [赞赏 —— 微信赞赏码](https://github.com/stonelayfork/grep-console/blob/main/screenshots/donate.png)
+- [规则编辑器 —— 10 条规则、颜色与样式](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/rules.png)
+- [实时预览 —— 15 行示例日志高亮效果](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/preview.png)
+- [日志过滤 —— 正则保留/排除与行号](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/filter.png)
+- [赞赏 —— 微信赞赏码](https://github.com/stonelayfolk/grep-console/blob/main/screenshots/donate.png)
 
-主页：https://github.com/stonelayfork/grep-console
+主页：https://github.com/stonelayfolk/grep-console
