@@ -1,6 +1,6 @@
-## 0.1.1 — Documentation update
+## 0.1.1 — Polished experience
 
-- Bilingual Overview and What's New (English / 中文).
+- Improved experience~ Bilingual Overview and What's New (English / 中文).
 - Screenshot links for the rule editor, live preview, log filter and donation QR.
 
 ## 0.1.0 — First release
